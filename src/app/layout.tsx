@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
-import Script from 'next/script'
 import './globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import CookieConsent from '@/components/CookieConsent'
 
-const GA_MEASUREMENT_ID = 'G-3S3LR8C19D'
+// Identifiant servi en production (l'ancien G-3S3LR8C19D du dépôt n'y était plus utilisé).
+const GA_MEASUREMENT_ID = 'G-D9X90HXDCE'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -88,24 +89,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" className={inter.variable}>
-      <head>
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${GA_MEASUREMENT_ID}');
-          `}
-        </Script>
-      </head>
       <body className="flex min-h-screen flex-col bg-dark-950 text-dark-100">
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
+        <CookieConsent measurementId={GA_MEASUREMENT_ID} />
       </body>
     </html>
   )
