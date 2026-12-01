@@ -84,8 +84,17 @@ export default function ConfidentialitePage() {
 
             <h2 className="text-dark-100">Cookies</h2>
             <p className="text-dark-300">
-              Ce site n&apos;utilise pas de cookies de tracking ou de publicité. Seuls des cookies
-              techniques essentiels au fonctionnement du site peuvent être utilisés.
+              Ce site n&apos;utilise aucun cookie publicitaire. Avec votre accord uniquement, il
+              utilise Google Analytics (Google Ireland Limited) pour mesurer son audience : pages
+              consultées, provenance des visites, type d&apos;appareil. Tant que vous n&apos;avez
+              pas accepté, aucun cookie de mesure n&apos;est déposé et aucune donnée n&apos;est
+              envoyée à Google.
+            </p>
+            <p className="text-dark-300">
+              Votre choix est conservé six mois dans votre navigateur. Vous pouvez le modifier à tout
+              moment avec le lien « Gérer les cookies » en bas de chaque page. Les cookies de
+              Google Analytics (<code>_ga</code>, <code>_ga_*</code>) sont conservés au plus treize
+              mois.
             </p>
 
             <h2 className="text-dark-100">Modifications</h2>

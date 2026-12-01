@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { Mail, ExternalLink } from 'lucide-react'
+import CookieSettingsButton from './CookieSettingsButton'
 
 const footerNavigation = {
   navigation: [
@@ -113,6 +114,9 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <CookieSettingsButton className="text-sm text-dark-400 transition-colors hover:text-primary-400" />
+              </li>
             </ul>
           </div>
         </div>
