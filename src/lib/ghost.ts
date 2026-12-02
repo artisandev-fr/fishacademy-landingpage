@@ -204,8 +204,8 @@ export async function getAllTagSlugs(): Promise<{ slug: string }[]> {
 export async function getAllTagsWithCount(): Promise<{ slug: string; posts: number }[]> {
   return withCache('ghost:tags:counts', 86400, async () => {
     try {
+      // Pas de `fields` ici : Ghost retire `count` dès que les champs sont restreints.
       const tags = await ghostFetchAll<GhostTag>('tags/', 'tags', {
-        fields: 'slug',
         include: 'count.posts',
         filter: 'visibility:public',
       })
@@ -229,8 +229,8 @@ export async function getAllAuthorSlugs(): Promise<{ slug: string }[]> {
 export async function getAllAuthorsWithCount(): Promise<{ slug: string; posts: number }[]> {
   return withCache('ghost:authors:counts', 86400, async () => {
     try {
+      // Pas de `fields` ici : Ghost retire `count` dès que les champs sont restreints.
       const authors = await ghostFetchAll<GhostAuthor>('authors/', 'authors', {
-        fields: 'slug',
         include: 'count.posts',
       })
       return authors.map((a) => ({ slug: a.slug, posts: a.count?.posts ?? 0 }))
