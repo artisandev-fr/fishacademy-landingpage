@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ExternalLink, Shirt, Share2, Building2, Handshake, Heart } from 'lucide-react'
+import { ExternalLink, Shirt, Share2, Handshake, Heart } from 'lucide-react'
 import CtaSection from '@/components/CtaSection'
 import { buildMetadata } from '@/lib/seo'
 
@@ -43,14 +43,6 @@ const featuredProducts = [
 ]
 
 const upcomingPartners = [
-  {
-    id: 'rooms',
-    icon: Building2,
-    title: 'Rooms partenaires',
-    description:
-      'Nous collaborons avec des rooms de poker en ligne pour vous offrir les meilleures conditions de jeu. Bonus de bienvenue, rakeback et avantages exclusifs pour les membres Fish Academy.',
-    note: 'Partenariats en cours de négociation. Restez connectés !',
-  },
   {
     id: 'affiliation',
     icon: Share2,

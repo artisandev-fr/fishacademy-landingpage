@@ -13,7 +13,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://fishacadem
 export const APP_URL = 'https://app.fishacademy.fr'
 
 /** Page d'inscription de l'application : cible de tous les CTA « Créer ma communauté ». */
-export const APP_REGISTER_URL = `${APP_URL}/register`
+export const APP_REGISTER_URL = `${APP_URL}/register?redirect=/communities/new`
 
 /** Lien contact secondaire. */
 export const CONTACT_PATH = '/contact'
