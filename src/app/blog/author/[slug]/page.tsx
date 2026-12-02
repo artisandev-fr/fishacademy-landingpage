@@ -3,19 +3,17 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, Globe, Twitter } from 'lucide-react'
-import { getAllAuthorSlugs, getAuthor, getPostsByAuthor } from '@/lib/ghost'
+import { getAuthor, getPostsByAuthor } from '@/lib/ghost'
 import PostCard from '@/components/PostCard'
 
-export const revalidate = 300
+// Rendu à chaque requête : la pagination lit searchParams (?page=), incompatible avec une page
+// statique/ISR (Next lève DYNAMIC_SERVER_USAGE et répond 500). Les appels Ghost restent
+// mis en cache par fetch (next.revalidate) dans lib/ghost.ts.
+export const dynamic = 'force-dynamic'
 
 interface Props {
   params: Promise<{ slug: string }>
   searchParams: Promise<{ page?: string }>
-}
-
-export async function generateStaticParams() {
-  const slugs = await getAllAuthorSlugs()
-  return slugs
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
