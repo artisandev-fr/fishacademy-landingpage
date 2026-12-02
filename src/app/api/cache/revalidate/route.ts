@@ -13,12 +13,17 @@ import {
   getAuthor,
   getPostsByTag,
   getPostsByAuthor,
+  getPostsForRss,
+  BLOG_PAGE_SIZE,
 } from '@/lib/ghost'
 
 export async function POST(request: Request) {
   const secret = process.env.CACHE_REVALIDATE_SECRET
   if (!secret) {
-    return NextResponse.json({ error: 'CACHE_REVALIDATE_SECRET is not configured' }, { status: 500 })
+    return NextResponse.json(
+      { error: 'CACHE_REVALIDATE_SECRET is not configured' },
+      { status: 500 }
+    )
   }
 
   const authHeader = request.headers.get('authorization')
@@ -34,8 +39,9 @@ export async function POST(request: Request) {
   await Promise.all([
     getFeaturedPosts(3),
     getLatestPosts(10),
-    getPosts({ page: 1, limit: 10 }),
+    getPosts({ page: 1, limit: BLOG_PAGE_SIZE }),
     getAllPostsForSitemap(),
+    getPostsForRss(),
   ])
 
   // 3. Warm all slugs, then detail pages in parallel
@@ -48,13 +54,13 @@ export async function POST(request: Request) {
   await Promise.all([
     ...postSlugs.map(({ slug }) => getPostBySlug(slug)),
     ...tagSlugs.map(({ slug }) => getTag(slug)),
-    ...tagSlugs.map(({ slug }) => getPostsByTag(slug, { page: 1, limit: 10 })),
+    ...tagSlugs.map(({ slug }) => getPostsByTag(slug, { page: 1, limit: BLOG_PAGE_SIZE })),
     ...authorSlugs.map(({ slug }) => getAuthor(slug)),
-    ...authorSlugs.map(({ slug }) => getPostsByAuthor(slug, { page: 1, limit: 10 })),
+    ...authorSlugs.map(({ slug }) => getPostsByAuthor(slug, { page: 1, limit: BLOG_PAGE_SIZE })),
   ])
 
   const warmed =
-    4 + // featured, latest, posts p1, sitemap posts
+    5 + // featured, latest, posts p1, sitemap posts, rss
     postSlugs.length +
     tagSlugs.length * 2 +
     authorSlugs.length * 2

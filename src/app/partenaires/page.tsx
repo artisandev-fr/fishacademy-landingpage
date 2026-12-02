@@ -1,18 +1,15 @@
-import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ExternalLink, Shirt, Share2, Building2, Handshake, Heart } from 'lucide-react'
+import { ExternalLink, Shirt, Share2, Handshake, Heart } from 'lucide-react'
 import CtaSection from '@/components/CtaSection'
+import { buildMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: 'Partenaires',
   description:
-    'Découvrez les partenaires de Fish Academy : boutique officielle CustomFlow, rooms de poker et programmes d\'affiliation.',
-  openGraph: {
-    title: 'Partenaires | Fish Academy',
-    description: 'Les partenaires qui soutiennent la communauté Fish Academy.',
-  },
-}
+    'Découvrez les partenaires de Fish Academy : boutique officielle CustomFlow et marques qui soutiennent les joueurs de poker entre amis.',
+  path: '/partenaires',
+})
 
 const TRACKING_PARAMS = '?utm_source=fishacademy&utm_medium=partner&utm_campaign=landing'
 
@@ -20,7 +17,8 @@ const featuredProducts = [
   {
     id: 'bad-beat',
     name: 'Hoodie "Bad Beat"',
-    description: 'Le hoodie du joueur malchanceux. Un âne dépité, des lunettes cassées, des cartes qui tombent...',
+    description:
+      'Le hoodie du joueur malchanceux. Un âne dépité, des lunettes cassées, des cartes qui tombent...',
     image: 'https://files.cdn.printful.com/files/558/558e2e1c8524b2404e60f47d65e58227_preview.png',
     price: '49.90€',
     url: 'https://customflow.fr/produit/hoodie-donkey-academy-bad-beat',
@@ -28,7 +26,7 @@ const featuredProducts = [
   {
     id: 'daylight-tilt',
     name: 'Hoodie "Daylight Tilt"',
-    description: 'Pour ceux qui jouent jusqu\'au lever du soleil... et qui tiltent en plein jour.',
+    description: "Pour ceux qui jouent jusqu'au lever du soleil... et qui tiltent en plein jour.",
     image: 'https://files.cdn.printful.com/files/7c7/7c77b81cfc03cb580d484bc11a20deb4_preview.png',
     price: '49.90€',
     url: 'https://customflow.fr/produit/hoodie-donkey-academy-daylight-tilt',
@@ -36,7 +34,8 @@ const featuredProducts = [
   {
     id: 'heartbreak',
     name: 'Hoodie "Heartbreak"',
-    description: 'Anna Kournikova (A-K) vous a encore brisé le cœur ? Ce hoodie est fait pour vous.',
+    description:
+      'Anna Kournikova (A-K) vous a encore brisé le cœur ? Ce hoodie est fait pour vous.',
     image: 'https://files.cdn.printful.com/files/22e/22edd74034a460045eb5d6c1cff02c1b_preview.png',
     price: '49.90€',
     url: 'https://customflow.fr/produit/hoodie-anna-kournikova-heartbreak',
@@ -45,19 +44,11 @@ const featuredProducts = [
 
 const upcomingPartners = [
   {
-    id: 'rooms',
-    icon: Building2,
-    title: 'Rooms partenaires',
-    description:
-      'Nous collaborons avec des rooms de poker en ligne pour vous offrir les meilleures conditions de jeu. Bonus de bienvenue, rakeback et avantages exclusifs pour les membres Fish Academy.',
-    note: 'Partenariats en cours de négociation. Restez connectés !',
-  },
-  {
     id: 'affiliation',
     icon: Share2,
-    title: 'Programme d\'affiliation',
+    title: "Programme d'affiliation",
     description:
-      'Un programme d\'affiliation est en préparation pour permettre à la communauté de bénéficier d\'avantages sur des produits et services liés au poker.',
+      "Un programme d'affiliation est en préparation pour permettre à la communauté de bénéficier d'avantages sur des produits et services liés au poker.",
     note: 'Ce programme sera développé de manière responsable, sans approche commerciale agressive.',
   },
 ]
@@ -74,8 +65,8 @@ export default function PartenairesPage() {
             </div>
             <h1 className="section-title">Nos partenaires</h1>
             <p className="section-subtitle">
-              Des partenariats sélectionnés avec soin pour apporter de la valeur à notre
-              communauté, sans approche commerciale agressive.
+              Des partenariats sélectionnés avec soin pour apporter de la valeur à notre communauté,
+              sans approche commerciale agressive.
             </p>
           </div>
         </div>
@@ -100,8 +91,10 @@ export default function PartenairesPage() {
                     Boutique CustomFlow x Fish Academy
                   </h2>
                   <p className="mt-3 text-dark-300">
-                    Notre collection exclusive de hoodies poker est disponible sur CustomFlow.
-                    Des designs uniques pour les vrais passionnés, avec <strong className="text-primary-400">1€ reversé à une association</strong> pour chaque achat.
+                    Notre collection exclusive de hoodies poker est disponible sur CustomFlow. Des
+                    designs uniques pour les vrais passionnés, avec{' '}
+                    <strong className="text-primary-400">1€ reversé à une association</strong> pour
+                    chaque achat.
                   </p>
                 </div>
                 <a
@@ -117,9 +110,7 @@ export default function PartenairesPage() {
             </div>
 
             {/* Featured Products */}
-            <h3 className="mb-8 text-center text-xl font-bold text-dark-100">
-              Nos coups de cœur
-            </h3>
+            <h3 className="mb-8 text-center text-xl font-bold text-dark-100">Nos coups de cœur</h3>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {featuredProducts.map((product) => (
                 <a
@@ -142,9 +133,7 @@ export default function PartenairesPage() {
                     <h4 className="font-bold text-dark-100 group-hover:text-primary-400 transition-colors">
                       {product.name}
                     </h4>
-                    <p className="mt-2 flex-1 text-sm text-dark-400">
-                      {product.description}
-                    </p>
+                    <p className="mt-2 flex-1 text-sm text-dark-400">{product.description}</p>
                     <div className="mt-4 flex items-center justify-between">
                       <span className="text-lg font-bold text-primary-400">{product.price}</span>
                       <span className="flex items-center gap-1 text-xs text-dark-500">
@@ -179,7 +168,8 @@ export default function PartenairesPage() {
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="section-title">Bientôt disponible</h2>
             <p className="section-subtitle">
-              D&apos;autres partenariats sont en préparation pour enrichir l&apos;expérience Fish Academy.
+              D&apos;autres partenariats sont en préparation pour enrichir l&apos;expérience Fish
+              Academy.
             </p>
           </div>
           <div className="mx-auto mt-12 grid max-w-4xl gap-8 lg:grid-cols-2">
@@ -257,10 +247,9 @@ export default function PartenairesPage() {
       </section>
 
       <CtaSection
+        location="partenaires_cta"
         title="Rejoignez la communauté"
-        description="Créez votre groupe Fish Academy et profitez de tous nos avantages."
-        primaryCta={{ label: 'Demander ma communauté', href: '/contact' }}
-        secondaryCta={{ label: 'Découvrir la solution', href: '/solution' }}
+        description="Créez gratuitement votre groupe Fish Academy et organisez vos prochaines parties."
       />
     </>
   )

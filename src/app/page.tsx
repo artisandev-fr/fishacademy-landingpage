@@ -5,20 +5,26 @@ import HowItWorksSteps from '@/components/HowItWorksSteps'
 import SolutionPreview from '@/components/SolutionPreview'
 import BlogSection from '@/components/BlogSection'
 import CtaSection from '@/components/CtaSection'
+import SoftwareTeaser from '@/components/SoftwareTeaser'
+import JsonLd from '@/components/JsonLd'
+import { SITE_URL } from '@/lib/links'
+import { ORGANIZATION_JSON_LD, SITE_NAME, buildMetadata } from '@/lib/seo'
+
+export const metadata = buildMetadata({
+  absoluteTitle: 'Fish Academy - Organisez vos parties de poker entre amis',
+  description:
+    'Application gratuite pour organiser vos parties de poker entre amis : caves et recaves, tournois, classements de saison et comptes du groupe.',
+  path: '/',
+})
 
 export const revalidate = 300 // ISR: revalidate every 5 minutes
 
 async function getHomePageData() {
-  const [featuredPosts, latestPosts] = await Promise.all([
-    getFeaturedPosts(1),
-    getLatestPosts(4),
-  ])
+  const [featuredPosts, latestPosts] = await Promise.all([getFeaturedPosts(1), getLatestPosts(4)])
 
   const featuredPost = featuredPosts[0] || null
   // Filter out the featured post from latest posts to avoid duplicates
-  const filteredLatestPosts = latestPosts
-    .filter((post) => post.id !== featuredPost?.id)
-    .slice(0, 3)
+  const filteredLatestPosts = latestPosts.filter((post) => post.id !== featuredPost?.id).slice(0, 3)
 
   return { featuredPost, latestPosts: filteredLatestPosts }
 }
@@ -28,50 +34,39 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* JSON-LD Structured Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+      <JsonLd
+        data={[
+          {
             '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: 'Fish Academy',
-            url: 'https://fishacademy.fr',
-            logo: 'https://fishacademy.fr/images/logo-fishacademy.png',
+            ...ORGANIZATION_JSON_LD,
             description:
-              'Application de gestion de parties de poker privées entre amis. Cash game et tournois.',
-            sameAs: [],
+              'Application gratuite pour organiser ses parties de poker entre amis : communautés, saisons, classements, cash game et tournois.',
             contactPoint: {
               '@type': 'ContactPoint',
               email: 'contact@fishacademy.fr',
               contactType: 'customer service',
+              availableLanguage: 'French',
             },
-          }),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          },
+          {
             '@context': 'https://schema.org',
             '@type': 'WebSite',
-            name: 'Fish Academy',
-            url: 'https://fishacademy.fr',
-            potentialAction: {
-              '@type': 'SearchAction',
-              target: 'https://fishacademy.fr/blog?s={search_term_string}',
-              'query-input': 'required name=search_term_string',
-            },
-          }),
-        }}
+            '@id': `${SITE_URL}/#website`,
+            name: SITE_NAME,
+            url: SITE_URL,
+            inLanguage: 'fr-FR',
+            publisher: { '@id': `${SITE_URL}/#organization` },
+          },
+        ]}
       />
 
       <Hero />
       <StatsStrip />
       <SolutionPreview />
       <HowItWorksSteps />
+      <SoftwareTeaser />
       <BlogSection featuredPost={featuredPost} latestPosts={latestPosts} />
-      <CtaSection />
+      <CtaSection location="home_cta" />
     </>
   )
 }

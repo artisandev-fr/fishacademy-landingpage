@@ -1,4 +1,11 @@
-import type { GhostPost, GhostPostsResponse, GhostSettings, GhostTag, GhostAuthor, GhostPagination } from '@/types/ghost'
+import type {
+  GhostPost,
+  GhostPostsResponse,
+  GhostSettings,
+  GhostTag,
+  GhostAuthor,
+  GhostPagination,
+} from '@/types/ghost'
 import { withCache } from '@/lib/redis'
 
 const GHOST_URL = process.env.GHOST_CONTENT_API_URL || 'https://blog.fishacademy.fr'
@@ -46,6 +53,32 @@ async function ghostFetch<T>(
     console.error('Ghost fetch error:', error)
     throw error
   }
+}
+
+/** Plafond de `limit` de la Content API (Ghost 6 ignore `limit=all` au-delà de 100). */
+const GHOST_MAX_LIMIT = 100
+
+/** Taille de page des listes du blog (/blog, tags, auteurs). */
+export const BLOG_PAGE_SIZE = 12
+
+/**
+ * Récupère toutes les ressources d'un endpoint en suivant `meta.pagination` page par page.
+ */
+async function ghostFetchAll<T>(
+  endpoint: string,
+  key: 'posts' | 'tags' | 'authors',
+  options: Omit<FetchOptions, 'limit' | 'page'> = {}
+): Promise<T[]> {
+  const items: T[] = []
+  let page: number | null = 1
+  // Garde-fou : 50 pages de 100 éléments.
+  for (let i = 0; page && i < 50; i++) {
+    const data: Record<string, unknown> & { meta?: { pagination?: GhostPagination } } =
+      await ghostFetch(endpoint, { ...options, limit: GHOST_MAX_LIMIT, page })
+    items.push(...((data[key] as T[] | undefined) || []))
+    page = data.meta?.pagination?.next ?? null
+  }
+  return items
 }
 
 /**
@@ -146,13 +179,10 @@ export async function getPostBySlug(slug: string): Promise<GhostPost | null> {
  * Get all post slugs for generateStaticParams
  */
 export async function getAllPostSlugs(): Promise<{ slug: string }[]> {
-  return withCache('ghost:slugs:posts', 86400, async () => {
+  return withCache('ghost:slugs:posts:all', 86400, async () => {
     try {
-      const data = await ghostFetch<GhostPostsResponse>('posts/', {
-        limit: 'all' as unknown as number,
-        fields: 'slug',
-      })
-      return (data.posts || []).map((p) => ({ slug: p.slug }))
+      const posts = await ghostFetchAll<GhostPost>('posts/', 'posts', { fields: 'slug' })
+      return posts.map((p) => ({ slug: p.slug }))
     } catch (error) {
       console.error('Error fetching post slugs:', error)
       return []
@@ -164,16 +194,24 @@ export async function getAllPostSlugs(): Promise<{ slug: string }[]> {
  * Get all tag slugs for generateStaticParams
  */
 export async function getAllTagSlugs(): Promise<{ slug: string }[]> {
-  return withCache('ghost:slugs:tags', 86400, async () => {
+  const tags = await getAllTagsWithCount()
+  return tags.map(({ slug }) => ({ slug }))
+}
+
+/**
+ * Tous les tags publics avec leur nombre d'articles publiés (sitemap, noindex des tags minces).
+ */
+export async function getAllTagsWithCount(): Promise<{ slug: string; posts: number }[]> {
+  return withCache('ghost:tags:counts', 86400, async () => {
     try {
-      const data = await ghostFetch<{ tags: GhostTag[] }>('tags/', {
-        limit: 'all' as unknown as number,
+      const tags = await ghostFetchAll<GhostTag>('tags/', 'tags', {
         fields: 'slug',
+        include: 'count.posts',
         filter: 'visibility:public',
       })
-      return (data.tags || []).map((t) => ({ slug: t.slug }))
+      return tags.map((t) => ({ slug: t.slug, posts: t.count?.posts ?? 0 }))
     } catch (error) {
-      console.error('Error fetching tag slugs:', error)
+      console.error('Error fetching tags:', error)
       return []
     }
   })
@@ -183,15 +221,21 @@ export async function getAllTagSlugs(): Promise<{ slug: string }[]> {
  * Get all author slugs for generateStaticParams
  */
 export async function getAllAuthorSlugs(): Promise<{ slug: string }[]> {
-  return withCache('ghost:slugs:authors', 86400, async () => {
+  const authors = await getAllAuthorsWithCount()
+  return authors.map(({ slug }) => ({ slug }))
+}
+
+/** Tous les auteurs avec leur nombre d'articles publiés. */
+export async function getAllAuthorsWithCount(): Promise<{ slug: string; posts: number }[]> {
+  return withCache('ghost:authors:counts', 86400, async () => {
     try {
-      const data = await ghostFetch<{ authors: GhostAuthor[] }>('authors/', {
-        limit: 'all' as unknown as number,
+      const authors = await ghostFetchAll<GhostAuthor>('authors/', 'authors', {
         fields: 'slug',
+        include: 'count.posts',
       })
-      return (data.authors || []).map((a) => ({ slug: a.slug }))
+      return authors.map((a) => ({ slug: a.slug, posts: a.count?.posts ?? 0 }))
     } catch (error) {
-      console.error('Error fetching author slugs:', error)
+      console.error('Error fetching authors:', error)
       return []
     }
   })
@@ -297,18 +341,38 @@ export async function getPostsByAuthor(
  * Get all posts with slug + last-modified date for sitemap generation
  */
 export async function getAllPostsForSitemap(): Promise<{ slug: string; updatedAt: string }[]> {
-  return withCache('ghost:sitemap:posts', 86400, async () => {
+  return withCache('ghost:sitemap:posts:all', 86400, async () => {
     try {
-      const data = await ghostFetch<GhostPostsResponse>('posts/', {
-        limit: 'all' as unknown as number,
+      const posts = await ghostFetchAll<GhostPost>('posts/', 'posts', {
         fields: 'slug,updated_at,published_at',
+        order: 'published_at desc',
       })
-      return (data.posts || []).map((p) => ({
+      return posts.map((p) => ({
         slug: p.slug,
         updatedAt: p.updated_at || p.published_at,
       }))
     } catch (error) {
       console.error('Error fetching posts for sitemap:', error)
+      return []
+    }
+  })
+}
+
+/**
+ * Derniers articles pour le flux RSS (extrait, tags, image, auteur).
+ */
+export async function getPostsForRss(limit: number = 30): Promise<GhostPost[]> {
+  return withCache(`ghost:rss:${limit}`, 3600, async () => {
+    try {
+      const data = await ghostFetch<GhostPostsResponse>('posts/', {
+        limit: Math.min(limit, GHOST_MAX_LIMIT),
+        include: 'tags,authors',
+        fields: 'id,uuid,title,slug,excerpt,feature_image,published_at,updated_at,url',
+        order: 'published_at desc',
+      })
+      return data.posts || []
+    } catch (error) {
+      console.error('Error fetching posts for RSS:', error)
       return []
     }
   })

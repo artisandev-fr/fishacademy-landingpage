@@ -4,6 +4,8 @@ import './globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import CookieConsent from '@/components/CookieConsent'
+import { SITE_URL } from '@/lib/links'
+import { DEFAULT_OG_IMAGE, RSS_ALTERNATE, SITE_NAME } from '@/lib/seo'
 
 // Identifiant servi en production (l'ancien G-3S3LR8C19D du dépôt n'y était plus utilisé).
 const GA_MEASUREMENT_ID = 'G-D9X90HXDCE'
@@ -14,48 +16,38 @@ const inter = Inter({
   variable: '--font-inter',
 })
 
+const DEFAULT_TITLE = 'Fish Academy - Organisez vos parties de poker entre amis'
+const DEFAULT_DESCRIPTION =
+  'Fish Academy simplifie la logistique, les achats, les caves, les comptes et le suivi de saison pour vos parties de poker privées entre amis.'
+
+// Pas de canonical ici : chaque page déclare la sienne (une canonical de layout serait héritée
+// par toutes les pages qui n'en ont pas et pointerait vers l'accueil).
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://fishacademy.fr'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Fish Academy - Organisez vos parties de poker entre amis',
+    default: DEFAULT_TITLE,
     template: '%s | Fish Academy',
   },
-  description:
-    'Fish Academy simplifie la logistique, les achats, les caves, les comptes et le suivi de saison pour vos parties de poker privées entre amis.',
-  keywords: [
-    'poker',
-    'parties privées',
-    'cash game',
-    'tournoi poker',
-    'gestion poker',
-    'poker entre amis',
-    'organisation poker',
-  ],
-  authors: [{ name: 'Fish Academy' }],
-  creator: 'Fish Academy',
+  description: DEFAULT_DESCRIPTION,
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  alternates: {
+    types: RSS_ALTERNATE,
+  },
   openGraph: {
     type: 'website',
     locale: 'fr_FR',
-    url: 'https://fishacademy.fr',
-    siteName: 'Fish Academy',
-    title: 'Fish Academy - Organisez vos parties de poker entre amis',
-    description:
-      'Fish Academy simplifie la logistique, les achats, les caves, les comptes et le suivi de saison pour vos parties de poker privées entre amis.',
-    images: [
-      {
-        url: '/images/hero-friends-game.png',
-        width: 1200,
-        height: 630,
-        alt: 'Fish Academy - Parties de poker entre amis',
-      },
-    ],
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Fish Academy - Organisez vos parties de poker entre amis',
-    description:
-      'Fish Academy simplifie la logistique, les achats, les caves, les comptes et le suivi de saison pour vos parties de poker privées entre amis.',
-    images: ['/images/hero-friends-game.png'],
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE.url],
   },
   robots: {
     index: true,
@@ -75,9 +67,7 @@ export const metadata: Metadata = {
       { url: '/images/favicons/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
       { url: '/images/favicons/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
     ],
-    apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   manifest: '/site.webmanifest',
 }

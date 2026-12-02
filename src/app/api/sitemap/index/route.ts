@@ -1,4 +1,4 @@
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fishacademy.fr'
+import { SITE_URL as BASE_URL } from '@/lib/links'
 
 export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

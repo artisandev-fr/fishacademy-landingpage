@@ -5,6 +5,11 @@ import { notFound } from 'next/navigation'
 import { Calendar, Clock, ArrowLeft, User } from 'lucide-react'
 import { getAllPostSlugs, getPostBySlug, formatPostDate, formatReadingTime } from '@/lib/ghost'
 import TagBadge from '@/components/TagBadge'
+import ArticleCta from '@/components/ArticleCta'
+import JsonLd from '@/components/JsonLd'
+import { rewriteInternalLinks, splitForInlineCta } from '@/lib/content'
+import { absoluteUrl } from '@/lib/links'
+import { ORGANIZATION_JSON_LD, breadcrumbJsonLd, buildMetadata } from '@/lib/seo'
 
 export const revalidate = 300
 
@@ -25,28 +30,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: 'Article introuvable' }
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://fishacademy.fr'
-  const ogImage = post.og_image || post.feature_image || undefined
+  const ogImage = post.og_image || post.feature_image
 
-  return {
+  return buildMetadata({
     title: post.meta_title || post.title,
-    description: post.meta_description || post.excerpt,
-    openGraph: {
-      title: post.meta_title || post.title,
-      description: post.meta_description || post.excerpt,
-      type: 'article',
-      publishedTime: post.published_at,
-      url: `${siteUrl}/blog/${post.slug}`,
-      images: ogImage ? [{ url: ogImage }] : undefined,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: post.meta_title || post.title,
-      description: post.meta_description || post.excerpt,
-      images: post.twitter_image || ogImage ? [post.twitter_image || ogImage!] : undefined,
-    },
-  }
+    description: post.meta_description || post.excerpt || '',
+    path: `/blog/${post.slug}`,
+    type: 'article',
+    publishedTime: post.published_at,
+    modifiedTime: post.updated_at,
+    image: ogImage ? { url: ogImage, alt: post.title } : undefined,
+  })
 }
+
+const PROSE_CLASSES = `prose prose-invert prose-lg max-w-none
+  prose-headings:text-dark-50
+  prose-p:text-dark-300
+  prose-a:text-primary-400 prose-a:no-underline hover:prose-a:text-primary-300
+  prose-strong:text-dark-100
+  prose-code:text-accent-300 prose-code:bg-dark-800 prose-code:rounded prose-code:px-1 prose-code:py-0.5
+  prose-pre:bg-dark-800 prose-pre:border prose-pre:border-dark-700
+  prose-blockquote:border-primary-500 prose-blockquote:text-dark-300
+  prose-img:rounded-xl
+  prose-hr:border-dark-700`
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params
@@ -57,9 +63,44 @@ export default async function BlogPostPage({ params }: Props) {
   }
 
   const author = post.primary_author || post.authors?.[0]
+  const html = post.html ? rewriteInternalLinks(post.html) : ''
+  const parts = html ? splitForInlineCta(html) : null
+  const url = absoluteUrl(`/blog/${post.slug}`)
+  const image = post.og_image || post.feature_image
 
   return (
     <article>
+      <JsonLd
+        data={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BlogPosting',
+            headline: post.title,
+            description: post.meta_description || post.excerpt || undefined,
+            datePublished: post.published_at,
+            dateModified: post.updated_at || post.published_at,
+            ...(image ? { image: [image] } : {}),
+            author: author
+              ? {
+                  '@type': 'Person',
+                  name: author.name,
+                  url: absoluteUrl(`/blog/author/${author.slug}`),
+                }
+              : { '@id': ORGANIZATION_JSON_LD['@id'] },
+            publisher: ORGANIZATION_JSON_LD,
+            mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+            url,
+            inLanguage: 'fr-FR',
+            ...(post.primary_tag ? { articleSection: post.primary_tag.name } : {}),
+          },
+          breadcrumbJsonLd([
+            { name: 'Accueil', path: '/' },
+            { name: 'Blog', path: '/blog' },
+            { name: post.title, path: `/blog/${post.slug}` },
+          ]),
+        ]}
+      />
+
       {/* Hero */}
       <section className="bg-gradient-to-b from-dark-900 to-dark-950 py-12 md:py-16">
         <div className="container-custom max-w-4xl">
@@ -140,23 +181,21 @@ export default async function BlogPostPage({ params }: Props) {
       {/* Content */}
       <section className="section-padding bg-dark-950">
         <div className="container-custom max-w-4xl">
-          {post.html ? (
-            <div
-              className="prose prose-invert prose-lg max-w-none
-                prose-headings:text-dark-50
-                prose-p:text-dark-300
-                prose-a:text-primary-400 prose-a:no-underline hover:prose-a:text-primary-300
-                prose-strong:text-dark-100
-                prose-code:text-accent-300 prose-code:bg-dark-800 prose-code:rounded prose-code:px-1 prose-code:py-0.5
-                prose-pre:bg-dark-800 prose-pre:border prose-pre:border-dark-700
-                prose-blockquote:border-primary-500 prose-blockquote:text-dark-300
-                prose-img:rounded-xl
-                prose-hr:border-dark-700"
-              dangerouslySetInnerHTML={{ __html: post.html }}
-            />
+          {html ? (
+            parts ? (
+              <>
+                <div className={PROSE_CLASSES} dangerouslySetInnerHTML={{ __html: parts[0] }} />
+                <ArticleCta location="article_inline" />
+                <div className={PROSE_CLASSES} dangerouslySetInnerHTML={{ __html: parts[1] }} />
+              </>
+            ) : (
+              <div className={PROSE_CLASSES} dangerouslySetInnerHTML={{ __html: html }} />
+            )
           ) : (
             <p className="text-dark-400">Contenu non disponible.</p>
           )}
+
+          <ArticleCta location="article_end" />
 
           {/* Footer */}
           <div className="mt-12 border-t border-dark-700 pt-8">

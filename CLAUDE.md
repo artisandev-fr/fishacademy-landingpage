@@ -29,7 +29,8 @@ src/
 │   │   ├── [slug]/         # Page de détail d'un article
 │   │   ├── tag/[slug]/     # Listing par tag
 │   │   └── author/[slug]/  # Listing par auteur
-│   ├── communaute/         # Page communauté (coming soon)
+│   ├── communaute/         # Redirection 308 vers l'inscription de l'app (route.ts)
+│   ├── logiciel-gestion-poker/ # Page SEO « logiciel de gestion de club de poker »
 │   ├── confidentialite/    # Politique de confidentialité
 │   ├── contact/            # Formulaire de contact
 │   ├── mentions-legales/   # Mentions légales
@@ -39,7 +40,7 @@ src/
 │   ├── layout.tsx          # Layout racine (Header, Footer, GA)
 │   ├── page.tsx            # Homepage
 │   ├── robots.ts           # Génération robots.txt
-│   └── sitemap.ts          # Génération sitemap.xml
+│   └── api/sitemap/        # sitemap-index.xml, sitemap-static.xml, sitemap-blog.xml
 ├── components/             # Composants React réutilisables
 │   ├── Header.tsx          # Navigation principale
 │   ├── Footer.tsx          # Pied de page
@@ -259,8 +260,14 @@ Liens vers CustomFlow avec tracking UTM :
 - Metadata API Next.js pour chaque page
 - OpenGraph et Twitter Cards
 - `generateMetadata` dynamique sur `/blog/[slug]`, `/blog/tag/[slug]`, `/blog/author/[slug]`
-- JSON-LD sur la homepage et la page blog
-- Sitemap dynamique (`/sitemap.xml`)
+- `src/lib/seo.ts` : `buildMetadata()` (canonical auto-référente, Open Graph + Twitter avec image, noindex), JSON-LD communs, `SOCIAL_PROFILES` (sameAs, à remplir)
+- `src/lib/links.ts` : URL de l'app et de l'inscription (`APP_REGISTER_URL`), à modifier ici seulement
+- CTA vers l'app : composant `AppLink` (événement GA4 `cta_app_click` avec `cta_location`, envoyé seulement si GA est chargé)
+- Articles : liens `blog.fishacademy.fr/<slug>/` réécrits en `/blog/<slug>` et `?ref=` retiré (`src/lib/content.ts`), CTA en fin d'article et au premier tiers des articles longs
+- Pagination `?page=N` (blog, tags, auteurs), canonical par page
+- JSON-LD : Organization + WebSite (accueil), ItemList + BreadcrumbList (blog), BlogPosting + BreadcrumbList (articles), FAQPage (`/solution`, `/logiciel-gestion-poker`)
+- Sitemaps `/sitemap-index.xml` → `/sitemap-static.xml` + `/sitemap-blog.xml` (appels Ghost paginés par 100 ; tags de moins de 3 articles exclus et en `noindex,follow`)
+- Flux RSS `/blog/rss.xml`
 - Robots.txt (`/robots.txt`)
 
 ## Conventions de Code

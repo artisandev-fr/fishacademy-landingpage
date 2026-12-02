@@ -1,13 +1,13 @@
-import type { Metadata } from 'next'
+import { buildMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: 'Politique de confidentialité',
-  description: 'Politique de confidentialité et protection des données personnelles de Fish Academy.',
-  robots: {
-    index: false,
-    follow: false,
-  },
-}
+  description:
+    'Politique de confidentialité et protection des données personnelles de Fish Academy.',
+  path: '/confidentialite',
+  noindex: true,
+  follow: false,
+})
 
 export default function ConfidentialitePage() {
   return (
@@ -15,18 +15,22 @@ export default function ConfidentialitePage() {
       <div className="container-custom">
         <div className="mx-auto max-w-3xl">
           <h1 className="text-3xl font-bold text-dark-50">Politique de confidentialité</h1>
-          <p className="mt-4 text-dark-400">Dernière mise à jour : {new Date().toLocaleDateString('fr-FR')}</p>
+          <p className="mt-4 text-dark-400">
+            Dernière mise à jour : {new Date().toLocaleDateString('fr-FR')}
+          </p>
 
           <div className="prose prose-invert prose-dark mt-8 max-w-none">
             <h2 className="text-dark-100">Introduction</h2>
             <p className="text-dark-300">
-              Fish Academy s&apos;engage à protéger la vie privée des utilisateurs de son site. Cette
-              politique de confidentialité explique comment nous collectons, utilisons et protégeons
-              vos données personnelles.
+              Fish Academy s&apos;engage à protéger la vie privée des utilisateurs de son site.
+              Cette politique de confidentialité explique comment nous collectons, utilisons et
+              protégeons vos données personnelles.
             </p>
 
             <h2 className="text-dark-100">Données collectées</h2>
-            <p className="text-dark-300">Nous collectons les données suivantes via notre formulaire de contact :</p>
+            <p className="text-dark-300">
+              Nous collectons les données suivantes via notre formulaire de contact :
+            </p>
             <ul className="text-dark-300">
               <li>Prénom</li>
               <li>Adresse email</li>
@@ -54,8 +58,8 @@ export default function ConfidentialitePage() {
 
             <h2 className="text-dark-100">Partage des données</h2>
             <p className="text-dark-300">
-              Nous ne vendons, n&apos;échangeons ni ne louons vos données personnelles à des tiers. Vos
-              données peuvent être partagées uniquement avec nos prestataires techniques
+              Nous ne vendons, n&apos;échangeons ni ne louons vos données personnelles à des tiers.
+              Vos données peuvent être partagées uniquement avec nos prestataires techniques
               (hébergement, envoi d&apos;emails) dans le strict cadre de leur mission.
             </p>
 
@@ -91,8 +95,8 @@ export default function ConfidentialitePage() {
               envoyée à Google.
             </p>
             <p className="text-dark-300">
-              Votre choix est conservé six mois dans votre navigateur. Vous pouvez le modifier à tout
-              moment avec le lien « Gérer les cookies » en bas de chaque page. Les cookies de
+              Votre choix est conservé six mois dans votre navigateur. Vous pouvez le modifier à
+              tout moment avec le lien « Gérer les cookies » en bas de chaque page. Les cookies de
               Google Analytics (<code>_ga</code>, <code>_ga_*</code>) sont conservés au plus treize
               mois.
             </p>

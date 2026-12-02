@@ -1,13 +1,12 @@
-import type { Metadata } from 'next'
+import { buildMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: 'Mentions légales',
   description: 'Mentions légales du site Fish Academy.',
-  robots: {
-    index: false,
-    follow: false,
-  },
-}
+  path: '/mentions-legales',
+  noindex: true,
+  follow: false,
+})
 
 export default function MentionsLegalesPage() {
   return (
@@ -20,30 +19,39 @@ export default function MentionsLegalesPage() {
           <div className="prose prose-invert prose-dark mt-8 max-w-none">
             <h2 className="text-dark-100">Éditeur du site</h2>
             <p className="text-dark-300">
-              Fish Academy<br />
-              Projet personnel non commercial<br />
+              Fish Academy
+              <br />
+              Projet personnel non commercial
+              <br />
               Email : contact@fishacademy.fr
             </p>
 
             <h2 className="text-dark-100">Hébergement</h2>
             <p className="text-dark-300">
-              OVHcloud SAS<br />
-              2 rue Kellermann, 59100 Roubaix, France<br />
-              <a href="https://www.ovhcloud.com" className="text-primary-400 hover:text-primary-300">www.ovhcloud.com</a>
+              OVHcloud SAS
+              <br />
+              2 rue Kellermann, 59100 Roubaix, France
+              <br />
+              <a
+                href="https://www.ovhcloud.com"
+                className="text-primary-400 hover:text-primary-300"
+              >
+                www.ovhcloud.com
+              </a>
             </p>
 
             <h2 className="text-dark-100">Propriété intellectuelle</h2>
             <p className="text-dark-300">
-              L&apos;ensemble du contenu de ce site (textes, images, vidéos, etc.) est protégé par le droit
-              d&apos;auteur. Toute reproduction, même partielle, est interdite sans autorisation
-              préalable.
+              L&apos;ensemble du contenu de ce site (textes, images, vidéos, etc.) est protégé par
+              le droit d&apos;auteur. Toute reproduction, même partielle, est interdite sans
+              autorisation préalable.
             </p>
 
             <h2 className="text-dark-100">Responsabilité</h2>
             <p className="text-dark-300">
               Fish Academy s&apos;efforce de fournir des informations exactes et à jour sur ce site.
-              Cependant, nous ne pouvons garantir l&apos;exactitude, la complétude ou la pertinence des
-              informations diffusées.
+              Cependant, nous ne pouvons garantir l&apos;exactitude, la complétude ou la pertinence
+              des informations diffusées.
             </p>
 
             <h2 className="text-dark-100">Liens externes</h2>
