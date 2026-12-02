@@ -3,7 +3,9 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Menu, X, ExternalLink } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
+import AppLink from '@/components/AppLink'
+import { APP_URL } from '@/lib/links'
 
 const navigation = [
   { name: 'Accueil', href: '/' },
@@ -38,24 +40,25 @@ export default function Header() {
               <Link
                 key={item.name}
                 href={item.href}
-                className="rounded-lg px-4 py-2 text-sm font-medium text-dark-300 transition-colors hover:bg-dark-800 hover:text-dark-50"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-dark-300 transition-colors hover:bg-dark-800 hover:text-dark-50 lg:px-4"
               >
                 {item.name}
               </Link>
             ))}
           </div>
 
-          {/* CTA Button - Desktop */}
-          <div className="hidden md:block">
-            <a
-              href="https://app.fishacademy.fr"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary inline-flex items-center gap-2 text-sm"
+          {/* CTA - Desktop : connexion à l'espace communautaire + inscription */}
+          <div className="hidden items-center gap-2 md:flex">
+            <AppLink
+              href={APP_URL}
+              location="header_login"
+              className="hidden rounded-lg px-3 py-2 text-sm lg:inline-flex font-medium text-dark-300 transition-colors hover:bg-dark-800 hover:text-dark-50"
             >
               Espace communautaire
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
+            </AppLink>
+            <AppLink location="header_register" className="btn-primary px-4 py-2 text-sm">
+              Créer ma communauté
+            </AppLink>
           </div>
 
           {/* Mobile menu button */}
@@ -89,17 +92,22 @@ export default function Header() {
                   {item.name}
                 </Link>
               ))}
-              <div className="mt-4 px-4">
-                <a
-                  href="https://app.fishacademy.fr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary flex w-full items-center justify-center gap-2"
+              <div className="mt-4 flex flex-col gap-3 px-4">
+                <AppLink
+                  location="header_mobile_register"
+                  className="btn-primary flex w-full items-center justify-center"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Créer ma communauté gratuitement
+                </AppLink>
+                <AppLink
+                  href={APP_URL}
+                  location="header_mobile_login"
+                  className="btn-secondary flex w-full items-center justify-center"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Espace communautaire
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
+                </AppLink>
               </div>
             </div>
           </div>

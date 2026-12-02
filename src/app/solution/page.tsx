@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -19,17 +18,17 @@ import {
 } from 'lucide-react'
 import FaqAccordion from '@/components/FaqAccordion'
 import CtaSection from '@/components/CtaSection'
+import AppLink from '@/components/AppLink'
+import JsonLd from '@/components/JsonLd'
+import { APP_URL, CONTACT_PATH, SOFTWARE_PAGE_PATH } from '@/lib/links'
+import { buildMetadata, faqJsonLd } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: 'Solution - Application de gestion de poker',
   description:
-    'Découvrez Fish Academy : l\'application complète pour gérer vos parties de poker privées. Zéro cash, comptabilité transparente, marketplace et statistiques.',
-  openGraph: {
-    title: 'Solution | Fish Academy',
-    description:
-      'L\'application complète pour gérer vos parties de poker privées entre amis. Fini la gestion du cash !',
-  },
-}
+    "Découvrez Fish Academy : l'application gratuite pour gérer vos parties de poker privées. Caves et recaves, tournois, classements, comptabilité transparente.",
+  path: '/solution',
+})
 
 const keyBenefits = [
   {
@@ -47,8 +46,7 @@ const keyBenefits = [
   {
     icon: ShieldCheck,
     title: 'Comptabilité transparente',
-    description:
-      'Un ledger immuable trace chaque transaction. Le trésorier valide les opérations.',
+    description: 'Un ledger immuable trace chaque transaction. Le trésorier valide les opérations.',
   },
   {
     icon: Wallet,
@@ -64,13 +62,13 @@ const features = [
     icon: BarChart3,
     title: 'Tableau de bord',
     description:
-      'Vue d\'ensemble de votre communauté : prochaines sessions, votre solde, statistiques rapides et dernières actualités du groupe.',
+      "Vue d'ensemble de votre communauté : prochaines sessions, votre solde, statistiques rapides et dernières actualités du groupe.",
     image: '/images/app/fishacademy_dashboard.png',
     benefits: [
-      'Sessions à venir en un coup d\'œil',
+      "Sessions à venir en un coup d'œil",
       'Solde personnel en temps réel',
       'Statistiques de la saison',
-      'Fil d\'actualité communautaire',
+      "Fil d'actualité communautaire",
     ],
   },
   {
@@ -78,7 +76,7 @@ const features = [
     icon: CalendarDays,
     title: 'Gestion des sessions',
     description:
-      'Créez et gérez vos parties de poker facilement. Cash game ou tournoi, définissez les paramètres et laissez les joueurs s\'inscrire.',
+      "Créez et gérez vos parties de poker facilement. Cash game ou tournoi, définissez les paramètres et laissez les joueurs s'inscrire.",
     image: '/images/app/fishacademy_sessions.png',
     benefits: [
       'Création rapide de session',
@@ -92,7 +90,7 @@ const features = [
     icon: Coins,
     title: 'Session en cours',
     description:
-      'Pendant la partie, enregistrez les caves, recaves et cashouts de chaque joueur. Le chip count permet de suivre l\'évolution des stacks en temps réel.',
+      "Pendant la partie, enregistrez les caves, recaves et cashouts de chaque joueur. Le chip count permet de suivre l'évolution des stacks en temps réel.",
     image: '/images/app/fishacademy_session_encours.png',
     benefits: [
       'Saisie des caves et recaves',
@@ -148,11 +146,11 @@ const features = [
     icon: ShoppingBag,
     title: 'Marketplace',
     description:
-      'Vendez et achetez des produits entre membres. Œufs, légumes, spécialités locales... Les achats s\'ajoutent à votre solde et permettent de régulariser vos comptes.',
+      "Vendez et achetez des produits entre membres. Œufs, légumes, spécialités locales... Les achats s'ajoutent à votre solde et permettent de régulariser vos comptes.",
     image: '/images/app/fishacademy_achats_marketplace.png',
     benefits: [
       'Vente entre membres',
-      'Prix à l\'unité ou au kg',
+      "Prix à l'unité ou au kg",
       'Livraison à la prochaine session',
       'Régularisation des soldes',
     ],
@@ -205,7 +203,7 @@ const faqItems = [
   {
     question: 'Comment fonctionne le système sans cash ?',
     answer:
-      'Pendant les parties, aucun argent ne circule. Les caves et cashouts sont enregistrés numériquement. Les soldes s\'accumulent et se régularisent via les courses du groupe, la marketplace, ou exceptionnellement par dépôt/retrait auprès du trésorier.',
+      "Pendant les parties, aucun argent ne circule. Les caves et cashouts sont enregistrés numériquement. Les soldes s'accumulent et se régularisent via les courses du groupe, la marketplace, ou exceptionnellement par dépôt/retrait auprès du trésorier.",
   },
   {
     question: 'Comment régulariser mon solde négatif ?',
@@ -220,33 +218,34 @@ const faqItems = [
   {
     question: 'La marketplace est-elle obligatoire ?',
     answer:
-      'Non, c\'est une fonctionnalité optionnelle. Elle permet de faciliter les échanges et d\'équilibrer les soldes de façon conviviale, mais vous pouvez l\'ignorer si votre groupe n\'en a pas l\'usage.',
+      "Non, c'est une fonctionnalité optionnelle. Elle permet de faciliter les échanges et d'équilibrer les soldes de façon conviviale, mais vous pouvez l'ignorer si votre groupe n'en a pas l'usage.",
   },
   {
-    question: 'Peut-on quand même échanger de l\'argent réel ?',
+    question: "Peut-on quand même échanger de l'argent réel ?",
     answer:
       'Oui, le système permet de déclarer des dépôts et retraits en argent réel. Le membre déclare son paiement (PayPal, virement, liquide) et le trésorier confirme la réception.',
   },
   {
     question: 'Comment sont sécurisées les données financières ?',
     answer:
-      'Le ledger fonctionne sur le principe de la comptabilité en partie double : aucune transaction n\'est modifiable, chaque opération est tracée et horodatée. La somme des soldes est toujours égale à zéro.',
+      "Le ledger fonctionne sur le principe de la comptabilité en partie double : aucune transaction n'est modifiable, chaque opération est tracée et horodatée. La somme des soldes est toujours égale à zéro.",
   },
   {
     question: 'Combien de joueurs peuvent rejoindre une communauté ?',
     answer:
-      'Il n\'y a pas de limite. Nos communautés vont généralement de 5 à 50 joueurs. L\'application s\'adapte à la taille de votre groupe.',
+      "Il n'y a pas de limite. Nos communautés vont généralement de 5 à 50 joueurs. L'application s'adapte à la taille de votre groupe.",
   },
   {
-    question: 'L\'application est-elle gratuite ?',
+    question: "L'application est-elle gratuite ?",
     answer:
-      'Le modèle économique est en cours de définition. Pour l\'instant, le service est gratuit pour les communautés en phase de lancement.',
+      'Oui. Fish Academy est gratuit : créez votre communauté, invitez vos joueurs et organisez vos sessions sans payer.',
   },
 ]
 
 export default function SolutionPage() {
   return (
     <>
+      <JsonLd data={faqJsonLd(faqItems)} />
       {/* Hero */}
       <section className="bg-gradient-to-b from-dark-900 to-dark-950 py-16 md:py-24">
         <div className="container-custom">
@@ -262,19 +261,28 @@ export default function SolutionPage() {
               marketplace.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <a
-                href="https://app.fishacademy.fr"
-                target="_blank"
-                rel="noopener noreferrer"
+              <AppLink
+                location="solution_hero"
                 className="btn-primary inline-flex items-center gap-2"
               >
-                Accéder à l&apos;application
+                Créer ma communauté gratuitement
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <Link href="/contact" className="btn-secondary">
-                Créer ma communauté
-              </Link>
+              </AppLink>
+              <AppLink href={APP_URL} location="solution_hero_login" className="btn-secondary">
+                Accéder à l&apos;application
+              </AppLink>
             </div>
+            <p className="mt-4 text-sm text-dark-400">
+              Une question ?{' '}
+              <Link href={CONTACT_PATH} className="text-primary-400 hover:underline">
+                Contactez-nous
+              </Link>{' '}
+              ou lisez notre page{' '}
+              <Link href={SOFTWARE_PAGE_PATH} className="text-primary-400 hover:underline">
+                logiciel de gestion de club de poker
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </section>
@@ -351,13 +359,12 @@ export default function SolutionPage() {
                 <div>
                   <h3 className="text-lg font-semibold text-dark-100">Régularisation naturelle</h3>
                   <p className="mt-1 text-dark-400">
-                    <strong className="text-dark-200">Option 1 :</strong> Faites les courses pour
-                    la prochaine session (bières, chips, pizzas...). Le montant est déduit de votre
+                    <strong className="text-dark-200">Option 1 :</strong> Faites les courses pour la
+                    prochaine session (bières, chips, pizzas...). Le montant est déduit de votre
                     dette.
                     <br />
-                    <strong className="text-dark-200">Option 2 :</strong> Vendez vos produits sur
-                    la marketplace (œufs, légumes, spécialités...). Vos ventes créditent votre
-                    solde.
+                    <strong className="text-dark-200">Option 2 :</strong> Vendez vos produits sur la
+                    marketplace (œufs, légumes, spécialités...). Vos ventes créditent votre solde.
                   </p>
                 </div>
               </div>
@@ -483,7 +490,7 @@ export default function SolutionPage() {
       </section>
 
       {/* FAQ */}
-      <section className="section-padding bg-dark-950">
+      <section id="faq" className="section-padding scroll-mt-24 bg-dark-950">
         <div className="container-custom">
           <div className="mx-auto max-w-3xl">
             <div className="text-center">
@@ -498,10 +505,10 @@ export default function SolutionPage() {
       </section>
 
       <CtaSection
+        location="solution_cta"
         title="Prêt à simplifier vos parties ?"
-        description="Rejoignez Fish Academy et oubliez la gestion du cash. Concentrez-vous sur le jeu."
-        primaryCta={{ label: 'Accéder à l\'application', href: 'https://app.fishacademy.fr', external: true }}
-        secondaryCta={{ label: 'Créer ma communauté', href: '/contact' }}
+        description="Créez votre communauté gratuitement et oubliez les comptes de fin de soirée. Concentrez-vous sur le jeu."
+        secondaryCta={{ label: 'Voir le logiciel en détail', href: SOFTWARE_PAGE_PATH }}
       />
     </>
   )

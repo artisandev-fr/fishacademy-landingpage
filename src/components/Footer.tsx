@@ -2,11 +2,14 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Mail, ExternalLink } from 'lucide-react'
 import CookieSettingsButton from './CookieSettingsButton'
+import AppLink from '@/components/AppLink'
+import { APP_URL, BLOG_RSS_PATH, SOFTWARE_PAGE_PATH } from '@/lib/links'
 
 const footerNavigation = {
   navigation: [
     { name: 'Accueil', href: '/' },
     { name: 'Solution', href: '/solution' },
+    { name: 'Logiciel de gestion de poker', href: SOFTWARE_PAGE_PATH },
     { name: 'Blog', href: '/blog' },
     { name: 'Partenaires', href: '/partenaires' },
     { name: 'Contact', href: '/contact' },
@@ -14,10 +17,6 @@ const footerNavigation = {
   legal: [
     { name: 'Mentions légales', href: '/mentions-legales' },
     { name: 'Politique de confidentialité', href: '/confidentialite' },
-  ],
-  external: [
-    { name: 'Blog Fish Academy', href: '/blog', external: false },
-    { name: 'Espace communautaire', href: '/communaute', external: false },
   ],
 }
 
@@ -79,28 +78,32 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-dark-100">Liens</h3>
             <ul className="mt-4 space-y-3">
-              {footerNavigation.external.map((item) => (
-                <li key={item.name}>
-                  {item.external ? (
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sm text-dark-400 transition-colors hover:text-primary-400"
-                    >
-                      {item.name}
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      className="text-sm text-dark-400 transition-colors hover:text-primary-400"
-                    >
-                      {item.name}
-                    </Link>
-                  )}
-                </li>
-              ))}
+              <li>
+                <AppLink
+                  location="footer_register"
+                  className="text-sm font-medium text-primary-400 transition-colors hover:text-primary-300"
+                >
+                  Créer ma communauté gratuitement
+                </AppLink>
+              </li>
+              <li>
+                <AppLink
+                  href={APP_URL}
+                  location="footer_login"
+                  className="inline-flex items-center gap-1 text-sm text-dark-400 transition-colors hover:text-primary-400"
+                >
+                  Espace communautaire
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </AppLink>
+              </li>
+              <li>
+                <a
+                  href={BLOG_RSS_PATH}
+                  className="text-sm text-dark-400 transition-colors hover:text-primary-400"
+                >
+                  Flux RSS du blog
+                </a>
+              </li>
             </ul>
             <h3 className="mt-8 text-sm font-semibold text-dark-100">Légal</h3>
             <ul className="mt-4 space-y-3">

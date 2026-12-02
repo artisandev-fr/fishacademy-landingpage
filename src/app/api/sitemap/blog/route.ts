@@ -1,21 +1,21 @@
-import { getAllPostsForSitemap, getAllTagSlugs, getAllAuthorSlugs } from '@/lib/ghost'
+import { getAllPostsForSitemap, getAllTagsWithCount, getAllAuthorsWithCount } from '@/lib/ghost'
+import { SITE_URL } from '@/lib/links'
+import { MIN_POSTS_FOR_INDEXED_TAG } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fishacademy.fr'
-
 export async function GET() {
-  const [posts, tagSlugs, authorSlugs] = await Promise.all([
+  const [posts, tags, authors] = await Promise.all([
     getAllPostsForSitemap(),
-    getAllTagSlugs(),
-    getAllAuthorSlugs(),
+    getAllTagsWithCount(),
+    getAllAuthorsWithCount(),
   ])
 
   const postUrls = posts
     .map(
       ({ slug, updatedAt }) => `
   <url>
-    <loc>${BASE_URL}/blog/${slug}</loc>
+    <loc>${SITE_URL}/blog/${slug}</loc>
     <lastmod>${new Date(updatedAt).toISOString().split('T')[0]}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -23,22 +23,25 @@ export async function GET() {
     )
     .join('')
 
-  const tagUrls = tagSlugs
+  // Les tags minces sont en noindex : ils n'ont rien à faire dans le sitemap.
+  const tagUrls = tags
+    .filter(({ posts }) => posts >= MIN_POSTS_FOR_INDEXED_TAG)
     .map(
       ({ slug }) => `
   <url>
-    <loc>${BASE_URL}/blog/tag/${slug}</loc>
+    <loc>${SITE_URL}/blog/tag/${slug}</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>`
     )
     .join('')
 
-  const authorUrls = authorSlugs
+  const authorUrls = authors
+    .filter(({ posts }) => posts > 0)
     .map(
       ({ slug }) => `
   <url>
-    <loc>${BASE_URL}/blog/author/${slug}</loc>
+    <loc>${SITE_URL}/blog/author/${slug}</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>`
@@ -50,6 +53,6 @@ export async function GET() {
 </urlset>`
 
   return new Response(xml, {
-    headers: { 'Content-Type': 'application/xml', 'Cache-Control': 'public, max-age=86400' },
+    headers: { 'Content-Type': 'application/xml', 'Cache-Control': 'public, max-age=3600' },
   })
 }

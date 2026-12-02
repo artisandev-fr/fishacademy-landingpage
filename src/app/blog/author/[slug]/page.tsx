@@ -2,9 +2,12 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, ArrowRight, Globe, Twitter } from 'lucide-react'
-import { getAuthor, getPostsByAuthor } from '@/lib/ghost'
+import { ArrowLeft, Globe, Twitter } from 'lucide-react'
+import { BLOG_PAGE_SIZE, getAuthor, getPostsByAuthor } from '@/lib/ghost'
 import PostCard from '@/components/PostCard'
+import Pagination from '@/components/Pagination'
+import JsonLd from '@/components/JsonLd'
+import { breadcrumbJsonLd, buildMetadata, paginatedPath, parsePageParam } from '@/lib/seo'
 
 // Rendu à chaque requête : la pagination lit searchParams (?page=), incompatible avec une page
 // statique/ISR (Next lève DYNAMIC_SERVER_USAGE et répond 500). Les appels Ghost restent
@@ -13,10 +16,10 @@ export const dynamic = 'force-dynamic'
 
 interface Props {
   params: Promise<{ slug: string }>
-  searchParams: Promise<{ page?: string }>
+  searchParams: Promise<{ page?: string | string[] }>
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
   const author = await getAuthor(slug)
 
@@ -24,36 +27,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: 'Auteur introuvable' }
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://fishacademy.fr'
+  const page = parsePageParam((await searchParams).page)
+  const title = author.meta_title || `Articles de ${author.name}`
 
-  return {
-    title: author.meta_title || `Articles de ${author.name}`,
+  return buildMetadata({
+    title: page > 1 ? `${title} - page ${page}` : title,
     description: author.meta_description || author.bio || `Tous les articles de ${author.name}`,
-    openGraph: {
-      title: author.meta_title || `Articles de ${author.name}`,
-      description: author.meta_description || author.bio || `Tous les articles de ${author.name}`,
-      url: `${siteUrl}/blog/author/${author.slug}`,
-      images: author.profile_image ? [{ url: author.profile_image }] : undefined,
-    },
-  }
+    path: paginatedPath(`/blog/author/${author.slug}`, page),
+    image: author.profile_image ? { url: author.profile_image, alt: author.name } : undefined,
+  })
 }
 
 export default async function AuthorPage({ params, searchParams }: Props) {
   const { slug } = await params
   const { page: pageParam } = await searchParams
-  const page = Number(pageParam) || 1
+  const page = parsePageParam(pageParam)
 
   const [author, { posts, pagination }] = await Promise.all([
     getAuthor(slug),
-    getPostsByAuthor(slug, { page, limit: 12 }),
+    getPostsByAuthor(slug, { page, limit: BLOG_PAGE_SIZE }),
   ])
 
-  if (!author) {
+  if (!author || (page > 1 && (!pagination || page > pagination.pages))) {
     notFound()
   }
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Accueil', path: '/' },
+          { name: 'Blog', path: '/blog' },
+          { name: author.name, path: `/blog/author/${author.slug}` },
+        ])}
+      />
       {/* Header */}
       <section className="bg-gradient-to-b from-dark-900 to-dark-950 py-16 md:py-20">
         <div className="container-custom">
@@ -84,9 +91,7 @@ export default async function AuthorPage({ params, searchParams }: Props) {
             {/* Info */}
             <div>
               <h1 className="text-3xl font-bold text-dark-50 md:text-4xl">{author.name}</h1>
-              {author.bio && (
-                <p className="mt-3 max-w-2xl text-dark-300">{author.bio}</p>
-              )}
+              {author.bio && <p className="mt-3 max-w-2xl text-dark-300">{author.bio}</p>}
               {pagination && (
                 <p className="mt-2 text-sm text-dark-400">
                   {pagination.total} article{pagination.total !== 1 ? 's' : ''}
@@ -138,32 +143,7 @@ export default async function AuthorPage({ params, searchParams }: Props) {
             </div>
           )}
 
-          {/* Pagination */}
-          {pagination && pagination.pages > 1 && (
-            <div className="mt-12 flex items-center justify-center gap-4">
-              {pagination.prev && (
-                <Link
-                  href={`/blog/author/${slug}?page=${pagination.prev}`}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-primary-400 hover:text-primary-300 transition-colors"
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  Articles précédents
-                </Link>
-              )}
-              <span className="text-sm text-dark-400">
-                Page {pagination.page} / {pagination.pages}
-              </span>
-              {pagination.next && (
-                <Link
-                  href={`/blog/author/${slug}?page=${pagination.next}`}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-primary-400 hover:text-primary-300 transition-colors"
-                >
-                  Articles suivants
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              )}
-            </div>
-          )}
+          {pagination && <Pagination basePath={`/blog/author/${slug}`} pagination={pagination} />}
         </div>
       </section>
     </>

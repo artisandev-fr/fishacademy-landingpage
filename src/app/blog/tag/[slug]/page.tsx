@@ -1,9 +1,18 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { getTag, getPostsByTag } from '@/lib/ghost'
+import { ArrowLeft } from 'lucide-react'
+import { BLOG_PAGE_SIZE, getTag, getPostsByTag } from '@/lib/ghost'
 import PostCard from '@/components/PostCard'
+import Pagination from '@/components/Pagination'
+import JsonLd from '@/components/JsonLd'
+import {
+  MIN_POSTS_FOR_INDEXED_TAG,
+  breadcrumbJsonLd,
+  buildMetadata,
+  paginatedPath,
+  parsePageParam,
+} from '@/lib/seo'
 
 // Rendu à chaque requête : la pagination lit searchParams (?page=), incompatible avec une page
 // statique/ISR (Next lève DYNAMIC_SERVER_USAGE et répond 500). Les appels Ghost restent
@@ -12,10 +21,10 @@ export const dynamic = 'force-dynamic'
 
 interface Props {
   params: Promise<{ slug: string }>
-  searchParams: Promise<{ page?: string }>
+  searchParams: Promise<{ page?: string | string[] }>
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
   const tag = await getTag(slug)
 
@@ -23,35 +32,44 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: 'Tag introuvable' }
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://fishacademy.fr'
+  const page = parsePageParam((await searchParams).page)
+  const title = tag.meta_title || `Articles : ${tag.name}`
+  const postCount = tag.count?.posts ?? 0
 
-  return {
-    title: tag.meta_title || `Articles : ${tag.name}`,
+  return buildMetadata({
+    title: page > 1 ? `${title} - page ${page}` : title,
     description: tag.meta_description || tag.description || `Tous les articles sur ${tag.name}`,
-    openGraph: {
-      title: tag.meta_title || `Articles : ${tag.name}`,
-      description: tag.meta_description || tag.description || `Tous les articles sur ${tag.name}`,
-      url: `${siteUrl}/blog/tag/${tag.slug}`,
-    },
-  }
+    path: paginatedPath(`/blog/tag/${tag.slug}`, page),
+    image: tag.feature_image ? { url: tag.feature_image, alt: tag.name } : undefined,
+    // Tag mince (moins de 3 articles) : pas d'indexation, mais les liens restent suivis.
+    noindex: postCount < MIN_POSTS_FOR_INDEXED_TAG,
+    follow: true,
+  })
 }
 
 export default async function TagPage({ params, searchParams }: Props) {
   const { slug } = await params
   const { page: pageParam } = await searchParams
-  const page = Number(pageParam) || 1
+  const page = parsePageParam(pageParam)
 
   const [tag, { posts, pagination }] = await Promise.all([
     getTag(slug),
-    getPostsByTag(slug, { page, limit: 12 }),
+    getPostsByTag(slug, { page, limit: BLOG_PAGE_SIZE }),
   ])
 
-  if (!tag) {
+  if (!tag || (page > 1 && (!pagination || page > pagination.pages))) {
     notFound()
   }
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Accueil', path: '/' },
+          { name: 'Blog', path: '/blog' },
+          { name: tag.name, path: `/blog/tag/${tag.slug}` },
+        ])}
+      />
       {/* Header */}
       <section className="bg-gradient-to-b from-dark-900 to-dark-950 py-16 md:py-20">
         <div className="container-custom">
@@ -70,7 +88,9 @@ export default async function TagPage({ params, searchParams }: Props) {
             <p className="section-subtitle mx-auto max-w-2xl">{tag.description}</p>
           )}
           {pagination && (
-            <p className="mt-4 text-sm text-dark-400">{pagination.total} article{pagination.total !== 1 ? 's' : ''}</p>
+            <p className="mt-4 text-sm text-dark-400">
+              {pagination.total} article{pagination.total !== 1 ? 's' : ''}
+            </p>
           )}
         </div>
       </section>
@@ -90,32 +110,7 @@ export default async function TagPage({ params, searchParams }: Props) {
             </div>
           )}
 
-          {/* Pagination */}
-          {pagination && pagination.pages > 1 && (
-            <div className="mt-12 flex items-center justify-center gap-4">
-              {pagination.prev && (
-                <Link
-                  href={`/blog/tag/${slug}?page=${pagination.prev}`}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-primary-400 hover:text-primary-300 transition-colors"
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  Articles précédents
-                </Link>
-              )}
-              <span className="text-sm text-dark-400">
-                Page {pagination.page} / {pagination.pages}
-              </span>
-              {pagination.next && (
-                <Link
-                  href={`/blog/tag/${slug}?page=${pagination.next}`}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-primary-400 hover:text-primary-300 transition-colors"
-                >
-                  Articles suivants
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              )}
-            </div>
-          )}
+          {pagination && <Pagination basePath={`/blog/tag/${slug}`} pagination={pagination} />}
         </div>
       </section>
     </>

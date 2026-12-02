@@ -1,17 +1,16 @@
-import type { Metadata } from 'next'
 import Image from 'next/image'
 import { Mail, MessageSquare, Users } from 'lucide-react'
+import Link from 'next/link'
 import ContactForm from '@/components/ContactForm'
+import AppLink from '@/components/AppLink'
+import { buildMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: 'Contact',
   description:
-    'Demandez la création de votre communauté Fish Academy. Nous vous aidons à structurer votre groupe de poker et à simplifier les comptes.',
-  openGraph: {
-    title: 'Contact | Fish Academy',
-    description: 'Créez votre communauté Fish Academy pour vos parties de poker entre amis.',
-  },
-}
+    'Une question sur Fish Academy ou sur l’organisation de vos parties de poker entre amis ? Écrivez-nous, nous répondons rapidement.',
+  path: '/contact',
+})
 
 export default function ContactPage() {
   return (
@@ -24,17 +23,19 @@ export default function ContactPage() {
             <div>
               <div className="inline-flex items-center gap-2 rounded-full bg-primary-900/50 px-4 py-2 text-sm font-medium text-primary-400">
                 <Users className="h-4 w-4" aria-hidden="true" />
-                Créer votre communauté
+                Contact
               </div>
               <h1 className="mt-6 text-4xl font-bold tracking-tight text-dark-50 sm:text-5xl">
-                Créer votre communauté{' '}
-                <span className="gradient-text">Fish Academy</span>
+                Parlons de vos <span className="gradient-text">parties de poker</span>
               </h1>
               <p className="mt-6 text-lg text-dark-300">
-                Vous organisez des parties régulières entre amis ? On vous aide à structurer votre
-                groupe et à simplifier les comptes. Remplissez le formulaire ci-dessous et nous
-                reviendrons vers vous rapidement.
+                L&apos;inscription est libre et gratuite : vous pouvez créer votre communauté
+                vous-même, en quelques minutes. Pour une question ou un coup de main pour démarrer,
+                remplissez le formulaire ci-dessous et nous reviendrons vers vous rapidement.
               </p>
+              <AppLink location="contact_hero" className="btn-primary mt-6 inline-flex">
+                Créer ma communauté gratuitement
+              </AppLink>
 
               {/* Contact info */}
               <div className="mt-8 space-y-4">
@@ -100,12 +101,12 @@ export default function ContactPage() {
               Academy, ou parcourez notre FAQ.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <a href="/solution" className="btn-primary">
+              <Link href="/solution" className="btn-primary">
                 Voir la solution
-              </a>
-              <a href="/solution#faq" className="btn-secondary">
+              </Link>
+              <Link href="/solution#faq" className="btn-secondary">
                 Lire la FAQ
-              </a>
+              </Link>
             </div>
           </div>
         </div>

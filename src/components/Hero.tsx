@@ -1,6 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Users } from 'lucide-react'
+import { ArrowRight, CheckCircle } from 'lucide-react'
+import AppLink from '@/components/AppLink'
+import { CONTACT_PATH } from '@/lib/links'
 
 export default function Hero() {
   return (
@@ -9,27 +11,37 @@ export default function Hero() {
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           {/* Text Content */}
           <div className="max-w-xl">
+            <p className="mb-6 inline-flex items-center gap-2 rounded-full bg-primary-500/10 px-4 py-1.5 text-sm font-medium text-primary-300 ring-1 ring-primary-500/30">
+              <CheckCircle className="h-4 w-4" aria-hidden="true" />
+              100 % gratuit pour votre groupe
+            </p>
             <h1 className="text-4xl font-bold tracking-tight text-dark-50 sm:text-5xl lg:text-6xl">
               Organisez vos parties de poker entre amis,{' '}
               <span className="gradient-text">sans prise de tête.</span>
             </h1>
             <p className="mt-6 text-lg text-dark-300 md:text-xl">
-              Fish Academy simplifie la logistique, les achats, les caves, les comptes et le suivi
-              de saison — pour que vous profitiez du jeu.
+              Fish Academy est l&apos;application gratuite pour organiser vos parties : caves et
+              recaves, tournois, classements de saison et comptes du groupe, au même endroit.
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-              <Link href="/solution" className="btn-primary group">
-                Découvrir la solution
+              <AppLink location="home_hero" className="btn-primary group">
+                Créer ma communauté gratuitement
                 <ArrowRight
                   className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1"
                   aria-hidden="true"
                 />
-              </Link>
-              <Link href="/communaute" className="btn-secondary">
-                <Users className="mr-2 h-4 w-4" aria-hidden="true" />
-                Espace communautaire
+              </AppLink>
+              <Link href="/solution" className="btn-secondary">
+                Découvrir la solution
               </Link>
             </div>
+            <p className="mt-4 text-sm text-dark-400">
+              Gratuit, sans engagement. Une question ?{' '}
+              <Link href={CONTACT_PATH} className="text-primary-400 hover:underline">
+                Contactez-nous
+              </Link>
+              .
+            </p>
           </div>
 
           {/* Hero Image */}
