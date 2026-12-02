@@ -103,7 +103,8 @@ src/
 │   ├── api/               # API Routes
 │   │   └── contact/       # Endpoint formulaire de contact
 │   ├── blog/              # Page listing blog
-│   ├── communaute/        # Page espace communautaire
+│   ├── communaute/        # Redirection 308 vers l'inscription de l'app
+│   ├── logiciel-gestion-poker/ # Page « logiciel de gestion de club de poker »
 │   ├── confidentialite/   # Politique de confidentialité
 │   ├── contact/           # Page de contact
 │   ├── mentions-legales/  # Mentions légales
@@ -113,7 +114,7 @@ src/
 │   ├── layout.tsx         # Layout principal
 │   ├── page.tsx           # Page d'accueil
 │   ├── robots.ts          # robots.txt dynamique
-│   └── sitemap.ts         # sitemap.xml dynamique
+│   └── api/sitemap/       # sitemap-index.xml, sitemap-static.xml, sitemap-blog.xml
 ├── components/            # Composants React
 │   ├── BlogSection.tsx
 │   ├── ContactForm.tsx
@@ -147,7 +148,9 @@ public/
 | `/blog` | Listing des articles du blog Ghost |
 | `/partenaires` | Présentation des partenaires |
 | `/contact` | Formulaire de demande de création de communauté |
-| `/communaute` | Page "Bientôt disponible" (future redirection vers SaaS) |
+| `/logiciel-gestion-poker` | Page SEO « logiciel de gestion de club de poker » (FAQ, comparaison) |
+| `/communaute` | Redirection 308 vers `https://app.fishacademy.fr/register` |
+| `/blog/rss.xml` | Flux RSS des 30 derniers articles |
 | `/mentions-legales` | Mentions légales |
 | `/confidentialite` | Politique de confidentialité |
 
@@ -194,8 +197,10 @@ npm start
 
 - Metadata configurée par page
 - OpenGraph et Twitter Cards
-- JSON-LD (Organization, WebSite, ItemList)
-- Sitemap dynamique
+- Canonical auto-référente sur chaque page (`buildMetadata` dans `src/lib/seo.ts`)
+- JSON-LD (Organization, WebSite, ItemList, BlogPosting, BreadcrumbList, FAQPage, SoftwareApplication)
+- Sitemap dynamique paginé (tous les articles ; tags d'au moins 3 articles, les autres sont en `noindex,follow`)
+- Flux RSS `/blog/rss.xml`
 - robots.txt dynamique
 
 ## Performances
